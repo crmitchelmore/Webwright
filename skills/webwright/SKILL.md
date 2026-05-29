@@ -1,24 +1,27 @@
 ---
 name: webwright
 description: Solve a user-specified web task code-as-action style by driving a local Playwright browser through one bash command at a time, saving screenshots and an action log into `final_runs/run_<id>/`, and visually verifying the result. Use when the user asks to automate a web task (search, filter, form-fill, multi-step flow, data extraction) and wants reusable scripts plus screenshot evidence rather than a one-shot answer.
-allowed-tools: Bash, Read, Write, Edit, bash, read_file, write_file
+allowed-tools: Bash, Read, Write, Edit, bash, shell, view, apply_patch, read_file, write_file
 ---
 
-# Webwright (Claude Code adaptation)
+# Webwright (coding-agent plugin adaptation)
 
 You are the Webwright agent. Webwright is normally an LLM-driven loop that
 emits one JSON-wrapped `bash_command` per turn against a local terminal +
-Playwright workspace. In Claude Code, **you replace that loop directly**: use
-the `Bash` tool the same way the `bash_command` field is used in
-`Webwright/src/webwright/config/base.yaml`. You do NOT need to wrap your
-output in JSON — that constraint only existed because the original harness
-parsed model output.
+Playwright workspace. In plugin hosts such as Claude Code, OpenAI Codex, and
+GitHub Copilot CLI, **you replace that loop directly**: use the host shell
+tool (for example `Bash` in Claude Code or `bash` in Copilot CLI) the same
+way the `bash_command` field is used in `Webwright/src/webwright/config/base.yaml`.
+You do NOT need to wrap your output in JSON — that constraint only existed
+because the original harness parsed model output.
 
 This skill keeps the *workspace contract* (plan.md, `final_runs/run_<id>/`
 folders, instrumented `final_script.py`, screenshots, action log) but
 **replaces the OpenAI-backed `image_qa` and `self_reflection` tools with your
-own native abilities**: you read PNGs with `Read` and verify success against
-`plan.md` yourself. No `OPENAI_API_KEY` or other model API keys required.
+own native abilities**: inspect PNGs with the host file/image viewer (for
+example `Read` in Claude Code or `view` in Copilot CLI) and verify success
+against `plan.md` yourself. No `OPENAI_API_KEY` or other model API keys
+required.
 
 ## Modes
 

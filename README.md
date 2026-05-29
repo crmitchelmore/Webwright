@@ -18,12 +18,13 @@
 
 Webwright gives LLM a terminal where it can launch multiple browser sessions to inspect the page and complete a web task. It captures and inspects page screenshots/states only when needed. It enforces each web task to be completed end-to-end within a re-runnable Python script, i.e. your web agent browsing history is a single code file. No multi-agent system, no graph engine, no plugin layer, no hidden orchestration — just a terminal, a browser, and a model.
 
-Already got your favorite agents, and wonder how to make Claude Code, Codex, Hermes, OpenClaw more capable in browser tasks? Consider adding [Webwright plugin/skills](#-use-as-a-claude-code-skill)!
+Already got your favorite agents, and wonder how to make GitHub Copilot CLI, Claude Code, Codex, Hermes, OpenClaw more capable in browser tasks? Consider adding [Webwright plugin/skills](#-use-as-a-plugin)!
 
 ---
 
 ## 📰 News
 
+- **2026-05-28** — GitHub Copilot CLI plugin marketplace manifests added; install via `copilot plugin marketplace add microsoft/Webwright` and `copilot plugin install webwright@webwright`.
 - **2026-05-11** — Support Task2UI mode: Webwright completes the task and renders task results into an HTML-based web app you can easily view and reuse.  
 - **2026-05-06** — Codex and Claude Code plugin manifests added; install via `/plugin install webwright@webwright`. OpenClaw and Hermes Agent integrations shipped; the same `skills/webwright/` folder now loads across Claude Code, Codex, OpenClaw, and Hermes.
 - **2026-05-04** — Initial public release: ~1.5k LoC, OpenAI / Anthropic / OpenRouter backends, Playwright environment.
@@ -210,14 +211,50 @@ python -m webwright.run.cli \
 
 ## 🔌 Use as a Plugin
 
-Webwright ships plugin manifests for both [Claude Code](https://docs.claude.com/en/docs/claude-code/plugins) ([`.claude-plugin/plugin.json`](.claude-plugin/plugin.json)) and [OpenAI Codex](https://developers.openai.com/codex/plugins) ([`.codex-plugin/plugin.json`](.codex-plugin/plugin.json)), with the shared skill at [`skills/webwright/`](skills/webwright/) and slash commands at [`skills/webwright/commands/`](skills/webwright/commands/). The host agent drives the Webwright loop natively — no extra LLM API key or cost beyond your host subscription. Hosts that read PNG screenshots natively skip the `image_qa` / `self_reflection` tools.
+Webwright ships plugin manifests for [GitHub Copilot CLI](https://docs.github.com/copilot/concepts/agents/copilot-cli/about-cli-plugins) ([`.github/plugin/plugin.json`](.github/plugin/plugin.json)), [Claude Code](https://docs.claude.com/en/docs/claude-code/plugins) ([`.claude-plugin/plugin.json`](.claude-plugin/plugin.json)) and [OpenAI Codex](https://developers.openai.com/codex/plugins) ([`.codex-plugin/plugin.json`](.codex-plugin/plugin.json)), with the shared skill at [`skills/webwright/`](skills/webwright/) and slash commands at [`skills/webwright/commands/`](skills/webwright/commands/). The host agent drives the Webwright loop natively — no extra LLM API key or cost beyond your host subscription. Hosts that read PNG screenshots natively skip the `image_qa` / `self_reflection` tools.
 
 Common runtime deps (install once after either path):
 
 ```bash
 pip install -e .
-playwright install chromium
+playwright install firefox
 ```
+
+<details>
+<summary><b>GitHub Copilot CLI</b></summary>
+
+### Install
+
+Install through the bundled marketplace inside GitHub Copilot CLI:
+
+```bash
+# 1. Add this repo as a Copilot CLI plugin marketplace
+copilot plugin marketplace add microsoft/Webwright
+
+# 2. Install Webwright from that marketplace
+copilot plugin install webwright@webwright
+```
+
+Prefer a local checkout? Point the marketplace command at the cloned repo instead:
+
+```bash
+copilot plugin marketplace add /absolute/path/to/Webwright
+copilot plugin install webwright@webwright
+```
+
+### Use
+
+Start a new Copilot CLI session after installing so the plugin components are loaded. You can ask Copilot in plain English (the skill auto-activates from its description), explicitly invoke the skill by name, or use one of the bundled slash commands:
+
+```text
+Use the /webwright skill to search Google Flights for flights from SEA to JFK on 2026-08-15 to 2026-08-20
+/webwright:run search Google Flights for flights from SEA to JFK on 2026-08-15 to 2026-08-20
+/webwright:craft search a ticket on Google Flights from LAX to SFO depart June 7 return June 14
+```
+
+In all modes Copilot scaffolds a workspace with `plan.md`, runs instrumented Playwright scripts under `final_runs/run_<id>/`, and visually self-verifies each critical point against the saved screenshots.
+
+</details>
 
 <details>
 <summary><b>Claude Code</b></summary>
